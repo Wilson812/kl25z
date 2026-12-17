@@ -1,0 +1,14 @@
+# ---------------------------------------------------------------------------
+# FRDM-KL25Z with the Avnet Wi-Go (AES-KL-WIGO-ASY) module
+# ---------------------------------------------------------------------------
+frdm_kl25z.name=FRDM-KL25Z (Wi-Go)
+frdm_kl25z.build.core=kl25z
+frdm_kl25z.build.variant=frdm_kl25z
+frdm_kl25z.build.mcu=cortex-m0plus
+frdm_kl25z.build.f_cpu=20971520L
+frdm_kl25z.build.board=FRDM_KL25Z
+frdm_kl25z.build.extra_flags=
+frdm_kl25z.upload.tool=pyocd_upload
+frdm_kl25z.upload.maximum_size=131072
+frdm_kl25z.upload.maximum_data_size=16384
+frdm_kl25z.upload.protocol=swd

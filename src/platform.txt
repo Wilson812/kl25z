@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+# KL25Z Arduino core  (FRDM-KL25Z + Avnet Wi-Go)
+# ---------------------------------------------------------------------------
+name=KL25Z (FRDM-KL25Z / Avnet Wi-Go)
+version=1.0.0
+
+# Toolchain for local development builds on this machine.
+# build_release.ps1 rewrites compiler.path to the official Arduino tool dependency.
+compiler.path=C:/Users/user/AppData/Local/Arduino15/packages/STMicroelectronics/tools/xpack-arm-none-eabi-gcc/14.2.1-1.1/bin/
+compiler.c.cmd=arm-none-eabi-gcc
+compiler.cpp.cmd=arm-none-eabi-g++
+compiler.ar.cmd=arm-none-eabi-ar
+compiler.objcopy.cmd=arm-none-eabi-objcopy
+compiler.size.cmd=arm-none-eabi-size
+compiler.objdump.cmd=arm-none-eabi-objdump
+
+compiler.c.extra_flags=
+compiler.cpp.extra_flags=
+compiler.S.extra_flags=
+compiler.c.flags=-c -g -Os -Wall -std=gnu11 -ffunction-sections -fdata-sections -MMD
+compiler.cpp.flags=-c -g -Os -Wall -std=gnu++17 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -MMD
+compiler.S.flags=-c -g -x assembler-with-cpp
+compiler.ar.flags=rcs
+compiler.c.elf.flags=-Wl,--gc-sections -Wl,--entry=Reset_Handler -specs=nosys.specs -nostartfiles
+
+build.arch=KL25Z
+build.mcu=cortex-m0plus
+build.f_cpu=20971520L
+build.board=FRDM_KL25Z
+
+# ---------------------------------------------------------------------------
+# Compile
+# ---------------------------------------------------------------------------
+recipe.c.o.pattern="{compiler.path}{compiler.c.cmd}" {compiler.c.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -DF_CPU={build.f_cpu} -DCPU_MKL25Z128VLK4 -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.c.extra_flags} {build.extra_flags} -I{build.core.path} -I{build.variant.path} -I{runtime.platform.path}\system\device -I{runtime.platform.path}\system\cmsis {includes} "{source_file}" -o "{object_file}"
+
+recipe.cpp.o.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -DF_CPU={build.f_cpu} -DCPU_MKL25Z128VLK4 -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.cpp.extra_flags} {build.extra_flags} -I{build.core.path} -I{build.variant.path} -I{runtime.platform.path}\system\device -I{runtime.platform.path}\system\cmsis {includes} "{source_file}" -o "{object_file}"
+
+recipe.S.o.pattern="{compiler.path}{compiler.c.cmd}" {compiler.S.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -DF_CPU={build.f_cpu} -DCPU_MKL25Z128VLK4 -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.c.extra_flags} {build.extra_flags} -I{build.core.path} -I{build.variant.path} -I{runtime.platform.path}\system\device -I{runtime.platform.path}\system\cmsis {includes} "{source_file}" -o "{object_file}"
+
+recipe.ar.pattern="{compiler.path}{compiler.ar.cmd}" {compiler.ar.flags} "{archive_file_path}" "{object_file}"
+
+# ---------------------------------------------------------------------------
+# Link
+# ---------------------------------------------------------------------------
+recipe.c.combine.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.c.elf.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -T {build.core.path}\kl25z.ld -o "{build.path}/{build.project_name}.elf" {object_files} "{archive_file_path}" -Wl,--start-group -lc -lm -lgcc -Wl,--end-group
+
+recipe.objcopy.bin.pattern="{compiler.path}{compiler.objcopy.cmd}" -O binary "{build.path}/{build.project_name}.elf" "{build.path}/{build.project_name}.bin"
+
+recipe.size.pattern="{compiler.path}{compiler.size.cmd}" -A "{build.path}/{build.project_name}.elf"
+recipe.size.regex=^(?:\.text|\.data)\s+([0-9]+).*
+recipe.size.regex.data=^(?:\.data|\.bss|\.noinit)\s+([0-9]+).*
+
+# ---------------------------------------------------------------------------
+# Upload: flash the image through the OpenSDA DAPLink probe using pyOCD.
+# ---------------------------------------------------------------------------
+tools.pyocd_upload.cmd.path=C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
+tools.pyocd_upload.upload.pattern="{cmd.path}" -NoProfile -ExecutionPolicy Bypass -File "{runtime.platform.path}/tools/pyocd_upload.ps1" -Bin "{build.path}/{build.project_name}.bin"
+
+# ---------------------------------------------------------------------------
+# Preprocessing (library/include discovery)
+# ---------------------------------------------------------------------------
+preproc.includes.flags=-w -x c++ -M -MG -MP
+preproc.macros.flags=-w -x c++ -E -CC
+
+recipe.preproc.includes="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {preproc.includes.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -DF_CPU={build.f_cpu} -DCPU_MKL25Z128VLK4 -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.cpp.extra_flags} {build.extra_flags} -I{build.core.path} -I{build.variant.path} -I{runtime.platform.path}\system\device -I{runtime.platform.path}\system\cmsis {includes} "{source_file}"
+
+recipe.preproc.macros="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {preproc.macros.flags} -mcpu={build.mcu} -mthumb -mfloat-abi=soft -DF_CPU={build.f_cpu} -DCPU_MKL25Z128VLK4 -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DARDUINO_ARCH_{build.arch} {compiler.cpp.extra_flags} {build.extra_flags} -I{build.core.path} -I{build.variant.path} -I{runtime.platform.path}\system\device -I{runtime.platform.path}\system\cmsis {includes} "{source_file}" -o "{preprocessed_file_path}"

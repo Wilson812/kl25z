@@ -1,0 +1,36 @@
+{
+  "packages": [
+    {
+      "name": "kl25z",
+      "maintainer": "Gas Wilson",
+      "websiteURL": "https://github.com/Wilson812/kl25z",
+      "email": "gas-wilson@yandex.com",
+      "help": {
+        "online": "https://github.com/Wilson812/kl25z/blob/main/README.md"
+      },
+      "platforms": [
+        {
+          "name": "KL25Z Boards (FRDM-KL25Z + Avnet Wi-Go)",
+          "architecture": "kl25z",
+          "version": "1.0.0",
+          "category": "Contributed",
+          "url": "https://github.com/Wilson812/kl25z/releases/download/v1.0.0/kl25z-1.0.0.zip",
+          "archiveFileName": "kl25z-1.0.0.zip",
+          "checksum": "SHA-256:fb2b8d5fb80f3dfaebed02f7c8b97e4868b515b76900029556e80024f5cbaffb",
+          "size": "198149",
+          "boards": [
+            { "name": "FRDM-KL25Z (Wi-Go)" }
+          ],
+          "toolsDependencies": [
+            {
+              "packager": "arduino",
+              "name": "arm-none-eabi-gcc",
+              "version": "7-2017q4"
+            }
+          ]
+        }
+      ],
+      "tools": []
+    }
+  ]
+}
